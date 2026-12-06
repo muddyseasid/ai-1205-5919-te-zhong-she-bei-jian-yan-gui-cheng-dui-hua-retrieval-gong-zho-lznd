@@ -48,6 +48,10 @@ class CitationGroundingError(BoilerInspectError):
     """Raised when checklist evidence fails exact span or active-standard verification."""
 
 
+class ReleasePublishError(BoilerInspectError):
+    """Raised when a regulation clause release batch fails the publication gate (strict mode)."""
+
+
 def resolve_project_root() -> Path:
     """Resolve the repository root directory from this module's path."""
     return Path(__file__).resolve().parents[3]

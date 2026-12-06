@@ -18,6 +18,7 @@ from boiler_inspect_rag.boiler_doc_epoch_db import (
 from boiler_inspect_rag.boiler_rag_dossier import BoilerRagDossierService
 from boiler_inspect_rag.core import (
     BoilerInspectError,
+    ReleasePublishError,
     default_db_path,
     load_json_resource,
 )
@@ -27,6 +28,16 @@ from boiler_inspect_rag.pressure_clause_search import (
     decimal_reference_softmax,
     stable_softmax,
 )
+from boiler_inspect_rag.regulation_release import (
+    RegulationReleaseService,
+    ReleaseBatchRequest,
+    load_liquid_ammonia_fixture,
+    run_ammonia_release_demo,
+    run_ammonia_tank_release_demo,
+    run_liquid_ammonia_release_scenario,
+    run_liquid_ammonia_tank_release,
+)
+from boiler_inspect_rag.regulation_release.integration import build_engine_release_service
 from boiler_inspect_rag.standard_supersede_dag import (
     StandardEpochRecord,
     StandardSupersedeDagService,
@@ -39,9 +50,13 @@ from boiler_inspect_rag.vessel_turn_resolver import VesselTurnResolverService
 
 
 class BoilerInspectEngine:
-    """Coordinate M1..M7 services without creating cyclic inter-module imports."""
+    """Coordinate M1..M8 services without creating cyclic inter-module imports."""
 
-    def __init__(self, db_path: str | Path | None = None) -> None:
+    def __init__(
+        self,
+        db_path: str | Path | None = None,
+        initial_standards: Sequence[dict[str, Any]] | None = None,
+    ) -> None:
         resolved_db = Path(db_path) if db_path is not None else default_db_path()
         self.turn_resolver = VesselTurnResolverService()
         self.acl_gate = TradeRoleAclGateService()
@@ -51,18 +66,26 @@ class BoilerInspectEngine:
         self.dossier_service = BoilerRagDossierService(db_path=resolved_db)
         self.epoch_db = BoilerDocEpochDbService(
             db_path=resolved_db,
+            initial_standards=initial_standards,
             supersede_service=self.supersede_dag,
             search_service=self.clause_search,
             dossier_service=self.dossier_service,
         )
+        self._release_service: RegulationReleaseService | None = None
 
     def close(self) -> None:
         self.epoch_db.close()
         self.dossier_service.close()
 
+    def get_release_service(self) -> RegulationReleaseService:
+        """Lazily create the M8 release service wired to this engine's M3/M4/M7."""
+        if self._release_service is None:
+            self._release_service = build_engine_release_service(self)
+        return self._release_service
+
     def health_state(self) -> dict[str, Any]:
         snap = self.epoch_db.get_current_snapshot()
-        return {
+        state: dict[str, Any] = {
             "status": "ok",
             "service": "boiler-inspect-rag",
             "epoch_revision": snap.revision,
@@ -74,6 +97,11 @@ class BoilerInspectEngine:
                 "boiler_rag_dossier": self.dossier_service.active_config_hash,
             },
         }
+        if self._release_service is not None:
+            state["release_generation"] = self._release_service.active_generation
+            state["release_config_hash"] = self._release_service.active_config_hash
+            state["release_id"] = self._release_service.active_release_id
+        return state
 
     def ask(
         self,
@@ -166,6 +194,9 @@ class BoilerInspectEngine:
         expected_revision: int,
         effective_from: str = "2026-01-01",
         reason: str = "REGULATION_SUPERSEDED",
+        new_title: str | None = None,
+        new_family: str | None = None,
+        new_version: str | None = None,
     ) -> EpochMutationResult:
         return self.epoch_db.supersede_standard(
             EpochPublishRequest(
@@ -174,8 +205,38 @@ class BoilerInspectEngine:
                 expected_revision=expected_revision,
                 effective_from=effective_from,
                 reason=reason,
+                new_title=new_title,
+                new_family=new_family,
+                new_version=new_version,
             )
         )
+
+    def publish_release_batch(
+        self,
+        request: dict[str, Any] | ReleaseBatchRequest,
+        strict: bool = False,
+    ) -> Any:
+        """Publish an M8 clause release batch through the engine-wired release service."""
+        service = self.get_release_service()
+        if isinstance(request, ReleaseBatchRequest):
+            return service.publish_batch(request, strict=strict)
+        return service.publish_batch(ReleaseBatchRequest.from_dict(request), strict=strict)
+
+    # Compatibility aliases for likely caller naming.
+    def publish_regulation_release(
+        self, request: dict[str, Any] | ReleaseBatchRequest, strict: bool = False
+    ) -> Any:
+        return self.publish_release_batch(request, strict=strict)
+
+    def publish_clause_batch(
+        self, request: dict[str, Any] | ReleaseBatchRequest, strict: bool = False
+    ) -> Any:
+        return self.publish_release_batch(request, strict=strict)
+
+    def release_clause_batch(
+        self, request: dict[str, Any] | ReleaseBatchRequest, strict: bool = False
+    ) -> Any:
+        return self.publish_release_batch(request, strict=strict)
 
     def rollback_doc(
         self,
@@ -190,6 +251,15 @@ class BoilerInspectEngine:
                 reason=reason,
             )
         )
+
+    def release_search(
+        self,
+        query: str,
+        mode: str = "hybrid",
+        family: str | None = None,
+        top_k: int = 5,
+    ) -> dict[str, Any]:
+        return self.get_release_service().search(query, mode=mode, family=family, top_k=top_k).to_dict()
 
     def recent_dossiers(self, limit: int = 20) -> list[dict[str, Any]]:
         return [entry.to_dict() for entry in self.dossier_service.list_recent_dossiers(limit=limit)]
@@ -419,7 +489,22 @@ def run_degraded_scenario() -> dict[str, Any]:
             engine.close()
 
 
+_COMMAND_ALIASES: dict[str, str] = {
+    "ammonia-demo": "ammonia-release-demo",
+    "nh3-release-demo": "ammonia-release-demo",
+    "liquid-ammonia-demo": "ammonia-release-demo",
+    "release-publish": "publish-release",
+    "publish-batch": "publish-release",
+    "release-batch": "publish-release",
+    "search-release": "release-search",
+    "clause-release-search": "release-search",
+}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    normalized_argv = list(sys.argv[1:] if argv is None else argv)
+    if normalized_argv and normalized_argv[0] in _COMMAND_ALIASES:
+        normalized_argv[0] = _COMMAND_ALIASES[normalized_argv[0]]
     parser = argparse.ArgumentParser(prog="boiler_inspect_rag.cli", description="Boiler inspection RAG CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -444,7 +529,34 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_sup.add_argument("--reason", default="REGULATION_SUPERSEDED")
     p_sup.add_argument("--db-path", default=None)
 
-    args = parser.parse_args(list(argv) if argv is not None else None)
+    p_nh3 = sub.add_parser(
+        "ammonia-release-demo",
+        aliases=["ammonia-demo", "nh3-release-demo", "liquid-ammonia-demo"],
+        help="Liquid ammonia tank partial-revision batch release full drill (reject/publish/switch)",
+    )
+    p_nh3.add_argument("--db-path", default=None)
+
+    p_pub = sub.add_parser(
+        "publish-release",
+        aliases=["release-publish", "publish-batch", "release-batch"],
+        help="Publish an M8 clause release batch from a JSON payload",
+    )
+    p_pub.add_argument("--payload", required=True, help="JSON file containing a ReleaseBatchRequest or a fixture with 'batches'")
+    p_pub.add_argument("--batch-key", default=None, help="Select a named batch from a fixture file's 'batches' map")
+    p_pub.add_argument("--strict", action="store_true", help="Raise/exit non-zero when the gate rejects")
+    p_pub.add_argument("--journal", default=None, help="Optional JSONL journal path")
+
+    p_rs = sub.add_parser(
+        "release-search",
+        aliases=["search-release", "clause-release-search"],
+        help="Search the M8 release corpus (keyword/semantic/hybrid)",
+    )
+    p_rs.add_argument("--query", required=True)
+    p_rs.add_argument("--mode", default="hybrid", choices=["keyword", "semantic", "hybrid", "bm25", "dense"])
+    p_rs.add_argument("--family", default=None)
+    p_rs.add_argument("--top-k", type=int, default=5)
+
+    args = parser.parse_args(normalized_argv)
     if args.command == "demo":
         out = run_demo_scenario(Path(args.db_path) if args.db_path else None)
         print(json.dumps(out, ensure_ascii=False, indent=2))
@@ -485,6 +597,49 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
         finally:
             engine.close()
+    if args.command == "ammonia-release-demo":
+        out = run_liquid_ammonia_release_scenario(Path(args.db_path) if args.db_path else None)
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if out.get("all_invariants_passed") else 3
+    if args.command == "publish-release":
+        payload = json.loads(Path(args.payload).read_text(encoding="utf-8"))
+        request_data: Any = payload
+        if args.batch_key:
+            batches = payload.get("batches", {}) if isinstance(payload, dict) else {}
+            if args.batch_key not in batches:
+                print(json.dumps(
+                    {"error_code": "ERR_UNKNOWN_RELEASE_BATCH",
+                     "message": f"Batch key '{args.batch_key}' not found in {args.payload}",
+                     "details": {"known_batch_keys": sorted(batches)}},
+                    ensure_ascii=False, indent=2))
+                return 2
+            request_data = batches[args.batch_key]
+        elif isinstance(payload, dict) and "request" in payload:
+            request_data = payload["request"]
+        service = RegulationReleaseService(
+            clauses=payload.get("base_clauses") if isinstance(payload, dict) else None,
+            groups=payload.get("groups") if isinstance(payload, dict) else None,
+            journal_path=args.journal,
+        )
+        # Default service already seeds the ammonia fixture base when clauses omitted;
+        # if the payload embeds its own base clauses they were passed above.
+        try:
+            result = service.publish_batch(request_data, strict=args.strict)
+        except ReleasePublishError as exc:
+            print(json.dumps(exc.to_dict(), ensure_ascii=False, indent=2))
+            return 2
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+        return 0 if result.accepted else 2
+    if args.command == "release-search":
+        service = RegulationReleaseService()
+        resp = service.search(
+            args.query,
+            mode=args.mode,
+            family=args.family,
+            top_k=args.top_k,
+        )
+        print(json.dumps(resp.to_dict(), ensure_ascii=False, indent=2))
+        return 0
     return 1
 
 

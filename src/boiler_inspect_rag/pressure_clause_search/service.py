@@ -132,6 +132,53 @@ class PressureClauseSearchService:
     def get_clause(self, clause_id: str) -> ClauseRecord | None:
         return self._clauses.get(clause_id)
 
+    def list_clauses(self) -> tuple[ClauseRecord, ...]:
+        """Return all currently indexed clause records in stable clause_id order."""
+        return tuple(self._clauses[cid] for cid in sorted(self._clauses))
+
+    def replace_corpus(
+        self,
+        clauses: Iterable[ClauseRecord | Mapping[str, Any]],
+        config_hash: str | None = None,
+        revision: int | None = None,
+        reason: str = "CORPUS_SWITCH",
+    ) -> int:
+        """Atomically rebuild keyword tokens and dense vectors from a new clause snapshot.
+
+        Both the BM25 keyword index and the hashed semantic index are rebuilt together
+        from the supplied immutable snapshot before the service swaps its corpus maps,
+        so a running process switches every search surface to one new generation without
+        a restart and never serves a mixture of old/new clause texts. Query caches are
+        invalidated. Returns the number of indexed clauses.
+        """
+        raw = list(clauses)
+        new_clauses: dict[str, ClauseRecord] = {}
+        new_tokens: dict[str, tuple[str, ...]] = {}
+        new_vecs: dict[str, list[float]] = {}
+        for raw_clause in raw:
+            clause = self._coerce_clause(raw_clause)
+            new_clauses[clause.clause_id] = clause
+            new_tokens[clause.clause_id] = self._tokenize_clause(clause)
+            full_text = f"{clause.inspection_action} {clause.acceptance_metric} {clause.text}"
+            new_vecs[clause.clause_id] = dense_hashed_embedding(full_text, dim=self._dense_dim)
+
+        # Build-offline then swap references: readers always observe one complete index.
+        self._clauses = new_clauses
+        self._clause_tokens = new_tokens
+        self._clause_vecs = new_vecs
+        self._query_cache.clear()
+        if config_hash is not None:
+            self._epoch_config_hash = str(config_hash)
+        if revision is not None:
+            self._epoch_revision = int(revision)
+        self._last_corpus_switch = {"reason": reason, "clause_count": len(new_clauses)}
+        return len(new_clauses)
+
+    @property
+    def last_corpus_switch(self) -> dict[str, Any]:
+        """Metadata about the most recent in-place corpus generation switch."""
+        return dict(getattr(self, "_last_corpus_switch", {"reason": "INITIAL_INDEX", "clause_count": len(self._clauses)}))
+
     def search(
         self,
         turn_result: TurnResolutionResult,

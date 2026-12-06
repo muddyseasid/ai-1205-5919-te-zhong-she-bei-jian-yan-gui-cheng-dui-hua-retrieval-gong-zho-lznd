@@ -13,7 +13,11 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from boiler_inspect_rag.cli import BoilerInspectEngine
-from boiler_inspect_rag.core import BoilerInspectError, StaleRevisionError
+from boiler_inspect_rag.core import BoilerInspectError, ReleasePublishError, StaleRevisionError
+from boiler_inspect_rag.regulation_release import (
+    ReleaseBatchRequest,
+    load_liquid_ammonia_fixture,
+)
 
 ROUTE_TABLE: tuple[dict[str, str], ...] = (
     {"method": "GET", "path": "/healthz", "summary": "Health and epoch config_hash status"},
@@ -22,6 +26,21 @@ ROUTE_TABLE: tuple[dict[str, str], ...] = (
     {"method": "POST", "path": "/api/v1/boiler-rag/doc/supersede", "summary": "Supersede standard epoch with WAL lock"},
     {"method": "POST", "path": "/api/v1/boiler-rag/doc/rollback", "summary": "Rollback standard epoch to target revision"},
     {"method": "GET", "path": "/api/v1/boiler-rag/dossiers/recent", "summary": "Recent inspection checklist dossiers"},
+    {"method": "POST", "path": "/api/v1/boiler-rag/release/validate", "summary": "Dry-run M8 batch publication gate"},
+    {"method": "POST", "path": "/api/v1/boiler-rag/release/publish", "summary": "Publish M8 clause release batch atomically"},
+    {"method": "POST", "path": "/api/v1/boiler-rag/release/search", "summary": "Version-bound keyword/semantic release search"},
+    {"method": "GET", "path": "/api/v1/boiler-rag/release/versions", "summary": "List immutable release versions/generations"},
+    {"method": "GET", "path": "/api/v1/boiler-rag/release/groups", "summary": "List co-required inspection clause groups"},
+    {"method": "GET", "path": "/api/v1/boiler-rag/release/search", "summary": "Version-bound keyword/semantic release search (GET)"},
+)
+
+RELEASE_PUBLISH_PATHS = frozenset(
+    {
+        "/api/v1/boiler-rag/release/publish",
+        "/api/v1/boiler-rag/release/batch",
+        "/api/v1/boiler-rag/doc/release",
+        "/api/v1/boiler-rag/doc/partial-revision",
+    }
 )
 
 
@@ -30,7 +49,7 @@ class BoilerRagHttpServer(ThreadingHTTPServer):
 
     def __init__(self, server_address: tuple[str, int], engine: BoilerInspectEngine) -> None:
         self.engine = engine
-        self.engine_lock = threading.Lock()
+        self.engine_lock = threading.RLock()
         super().__init__(server_address, BoilerRagRequestHandler)
 
 
@@ -68,6 +87,14 @@ class BoilerRagRequestHandler(BaseHTTPRequestHandler):
         return parsed
 
     def do_GET(self) -> None:  # noqa: N802
+        try:
+            self._route_get()
+        except ReleasePublishError as exc:
+            self._send_json(HTTPStatus.UNPROCESSABLE_ENTITY, exc.to_dict())
+        except BoilerInspectError as exc:
+            self._send_json(HTTPStatus.BAD_REQUEST, exc.to_dict())
+
+    def _route_get(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
         if path == "/healthz":
@@ -87,6 +114,52 @@ class BoilerRagRequestHandler(BaseHTTPRequestHandler):
             with self.server.engine_lock:
                 items = self.server.engine.recent_dossiers(limit=limit)
             self._send_json(HTTPStatus.OK, {"count": len(items), "dossiers": items})
+            return
+        if path == "/api/v1/boiler-rag/release/versions":
+            qs = parse_qs(parsed.query)
+            family = qs.get("family", [None])[0]
+            with self.server.engine_lock:
+                service = self.server.engine.get_release_service()
+                versions = [v.to_dict() for v in service.list_versions(family=family)]
+                payload = {
+                    "active_generation": service.active_generation,
+                    "active_config_hash": service.active_config_hash,
+                    "active_release_id": service.active_release_id,
+                    "versions": versions,
+                }
+            self._send_json(HTTPStatus.OK, payload)
+            return
+        if path == "/api/v1/boiler-rag/release/groups":
+            with self.server.engine_lock:
+                service = self.server.engine.get_release_service()
+                groups = [g.to_dict() for g in service.list_groups()]
+            self._send_json(HTTPStatus.OK, {"count": len(groups), "groups": groups})
+            return
+        if path == "/api/v1/boiler-rag/release/search":
+            qs = parse_qs(parsed.query)
+            query = qs.get("query", [""])[0].strip()
+            if not query:
+                raise BoilerInspectError("ERR_MISSING_QUERY", "Query parameter 'query' is required")
+            mode = qs.get("mode", ["hybrid"])[0]
+            family = qs.get("family", [None])[0]
+            try:
+                top_k = max(1, min(50, int(qs.get("top_k", ["5"])[0])))
+            except ValueError:
+                top_k = 5
+            release_id = qs.get("release_id", [None])[0]
+            with self.server.engine_lock:
+                resp = self.server.engine.get_release_service().search(
+                    query, mode=mode, family=family, top_k=top_k, release_id=release_id
+                )
+            self._send_json(HTTPStatus.OK, resp.to_dict())
+            return
+        if path == "/api/v1/boiler-rag/release/clauses":
+            qs = parse_qs(parsed.query)
+            family = qs.get("family", [None])[0]
+            with self.server.engine_lock:
+                service = self.server.engine.get_release_service()
+                clauses = [c.to_dict() for c in service.active_clauses() if family is None or c.family == family or c.standard_id.startswith(f"{family}-")]
+            self._send_json(HTTPStatus.OK, {"count": len(clauses), "clauses": clauses})
             return
         self._send_json(HTTPStatus.NOT_FOUND, {"error_code": "ERR_NOT_FOUND", "path": path})
 
@@ -146,11 +219,62 @@ class BoilerRagRequestHandler(BaseHTTPRequestHandler):
                     self._send_json(HTTPStatus.OK, mut.to_dict())
                     return
 
+                if path == "/api/v1/boiler-rag/release/validate":
+                    request = _coerce_release_request(body)
+                    report = self.server.engine.get_release_service().validate_batch(request)
+                    self._send_json(HTTPStatus.OK, report.to_dict())
+                    return
+
+                if path in RELEASE_PUBLISH_PATHS:
+                    request = _coerce_release_request(body)
+                    strict = bool(body.get("strict", False)) if isinstance(body, dict) else False
+                    result = self.server.engine.get_release_service().publish_batch(request, strict=strict)
+                    self._send_json(HTTPStatus.OK, result.to_dict())
+                    return
+
+                if path == "/api/v1/boiler-rag/release/search":
+                    query = str(body.get("query", "")).strip()
+                    if not query:
+                        raise BoilerInspectError("ERR_MISSING_QUERY", "Field 'query' is required")
+                    resp = self.server.engine.get_release_service().search(
+                        query,
+                        mode=str(body.get("mode", "hybrid")),
+                        family=body.get("family"),
+                        top_k=int(body.get("top_k", 5)),
+                        release_id=body.get("release_id"),
+                    )
+                    self._send_json(HTTPStatus.OK, resp.to_dict())
+                    return
+
                 self._send_json(HTTPStatus.NOT_FOUND, {"error_code": "ERR_NOT_FOUND", "path": path})
+        except ReleasePublishError as exc:
+            self._send_json(HTTPStatus.UNPROCESSABLE_ENTITY, exc.to_dict())
         except StaleRevisionError as exc:
             self._send_json(HTTPStatus.CONFLICT, exc.to_dict())
         except BoilerInspectError as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, exc.to_dict())
+
+
+def _coerce_release_request(body: dict[str, Any]) -> ReleaseBatchRequest:
+    """Normalize release API bodies: fixture batch shortcuts, wrapped requests, or raw requests."""
+    if not isinstance(body, dict):
+        raise BoilerInspectError("ERR_INVALID_JSON", "Release payload must be a JSON object")
+    if body.get("batch_key"):
+        fixture = load_liquid_ammonia_fixture()
+        key = str(body["batch_key"])
+        batches = fixture.get("batches", {})
+        if key not in batches:
+            raise BoilerInspectError(
+                "ERR_UNKNOWN_RELEASE_BATCH",
+                f"Unknown fixture batch '{key}'",
+                {"known_batch_keys": sorted(batches)},
+            )
+        payload = dict(batches[key])
+        if "expected_generation" in body:
+            payload["expected_generation"] = body["expected_generation"]
+        return ReleaseBatchRequest.from_dict(payload)
+    raw = body.get("request", body)
+    return ReleaseBatchRequest.from_dict(raw if isinstance(raw, dict) else body)
 
 
 def create_http_server(

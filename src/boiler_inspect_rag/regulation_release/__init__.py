@@ -1,0 +1,122 @@
+"""M8: Regulation clause partial-revision release batch gate and atomic dual-index switch.
+
+Public API::
+
+    from boiler_inspect_rag.regulation_release import (
+        RegulationReleaseService,
+        ReleaseBatchRequest,
+        ReleaseClause,
+        InspectionClauseGroup,
+        run_liquid_ammonia_release_scenario,
+    )
+"""
+
+from .contracts import (
+    ACTION_ADDED,
+    ACTION_AMENDED,
+    ACTION_CARRIED_OVER,
+    ACTION_REVOKED,
+    DEFAULT_DENSE_DIM,
+    ERR_RELEASE_CARRIED_CLAUSE_DROPPED,
+    ERR_RELEASE_CARRIED_TEXT_MISMATCH,
+    ERR_RELEASE_CLAUSE_NOT_FOUND,
+    ERR_RELEASE_DUPLICATE_CHANGE,
+    ERR_RELEASE_GROUP_INCOMPLETE,
+    ERR_RELEASE_INVALID_EFFECTIVE_DATE,
+    ERR_RELEASE_INVALID_REQUEST,
+    ERR_RELEASE_NO_CITABLE_CLAUSES,
+    ERR_RELEASE_OLD_TEXT_NOT_REVOKED,
+    ERR_RELEASE_UNKNOWN_ACTION,
+    ERR_RELEASE_UNKNOWN_GROUP,
+    ERR_STALE_RELEASE_GENERATION,
+    GroupCheckResult,
+    InspectionClauseGroup,
+    ReleaseBatchRequest,
+    ReleaseClause,
+    ReleasePublishResult,
+    ReleaseRejection,
+    ReleaseSearchHit,
+    ReleaseSearchResponse,
+    ReleaseSnapshot,
+    ReleaseSwitchInfo,
+    ReleaseValidationReport,
+    ReleaseVersionSummary,
+    STATUS_PUBLISHED,
+    STATUS_REJECTED,
+    normalize_action,
+)
+from .release_gate import build_candidate_snapshot, evaluate_release, is_valid_iso_date
+from .release_index import VersionedSearchView, tokenize_release_text
+from .release_journal import ReleaseJournal
+from .service import (
+    ClauseReleaseBatchService,
+    ClauseReleaseService,
+    RegulationReleaseService,
+    ReleaseBatchService,
+    ReleasePublisherService,
+    RegulationReleaseBatchService,
+    build_service_from_fixture,
+    load_liquid_ammonia_fixture,
+)
+from .scenario import (
+    run_liquid_ammonia_release_scenario,
+    run_ammonia_tank_release_demo,
+    run_ammonia_release_demo,
+    run_liquid_ammonia_tank_release,
+)
+
+__all__ = [
+    # service / entrypoints
+    "RegulationReleaseService",
+    "ClauseReleaseBatchService",
+    "ClauseReleaseService",
+    "ReleaseBatchService",
+    "ReleasePublisherService",
+    "RegulationReleaseBatchService",
+    "build_service_from_fixture",
+    "load_liquid_ammonia_fixture",
+    "run_liquid_ammonia_release_scenario",
+    "run_ammonia_tank_release_demo",
+    "run_ammonia_release_demo",
+    "run_liquid_ammonia_tank_release",
+    # contracts
+    "ReleaseClause",
+    "InspectionClauseGroup",
+    "ReleaseBatchRequest",
+    "ReleaseRejection",
+    "GroupCheckResult",
+    "ReleaseValidationReport",
+    "ReleaseSnapshot",
+    "ReleaseSwitchInfo",
+    "ReleasePublishResult",
+    "ReleaseSearchHit",
+    "ReleaseSearchResponse",
+    "ReleaseVersionSummary",
+    "ReleaseJournal",
+    "VersionedSearchView",
+    "tokenize_release_text",
+    "build_candidate_snapshot",
+    "evaluate_release",
+    "is_valid_iso_date",
+    "normalize_action",
+    "DEFAULT_DENSE_DIM",
+    # actions / statuses / codes
+    "ACTION_ADDED",
+    "ACTION_AMENDED",
+    "ACTION_CARRIED_OVER",
+    "ACTION_REVOKED",
+    "STATUS_PUBLISHED",
+    "STATUS_REJECTED",
+    "ERR_RELEASE_INVALID_REQUEST",
+    "ERR_RELEASE_INVALID_EFFECTIVE_DATE",
+    "ERR_RELEASE_NO_CITABLE_CLAUSES",
+    "ERR_RELEASE_DUPLICATE_CHANGE",
+    "ERR_RELEASE_UNKNOWN_ACTION",
+    "ERR_RELEASE_CLAUSE_NOT_FOUND",
+    "ERR_RELEASE_UNKNOWN_GROUP",
+    "ERR_RELEASE_CARRIED_TEXT_MISMATCH",
+    "ERR_RELEASE_CARRIED_CLAUSE_DROPPED",
+    "ERR_RELEASE_OLD_TEXT_NOT_REVOKED",
+    "ERR_RELEASE_GROUP_INCOMPLETE",
+    "ERR_STALE_RELEASE_GENERATION",
+]

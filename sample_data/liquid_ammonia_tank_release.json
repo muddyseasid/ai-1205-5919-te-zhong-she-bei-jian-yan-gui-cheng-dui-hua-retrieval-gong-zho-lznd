@@ -1,0 +1,370 @@
+{
+  "scenario": "liquid_ammonia_storage_tank_partial_regulation_release",
+  "description": "液氨储罐规程 TSG-NH3-2019 局部修订（2026年第1号修改单）批次发布演练数据：B1 为生效日（2026-12-01）前就绪的耐压/气密性检查组，B2 为后续就绪的安全附件/紧急切断组；另含两类应被发布闸门拒绝的批次。",
+  "as_of_date": "2026-12-06",
+  "standards": [
+    {
+      "standard_id": "TSG-NH3-2019",
+      "family": "TSG-NH3",
+      "version": "2019",
+      "title": "液氨储罐安全技术规程（2019版）",
+      "status": "ACTIVE",
+      "effective_from": "2019-05-01",
+      "effective_until": null,
+      "supersedes_id": null
+    },
+    {
+      "standard_id": "TSG-NH3-2026",
+      "family": "TSG-NH3",
+      "version": "2026",
+      "title": "液氨储罐安全技术规程（2026年局部修订第1号修改单）",
+      "status": "DRAFT",
+      "effective_from": "2026-12-01",
+      "effective_until": null,
+      "supersedes_id": "TSG-NH3-2019"
+    }
+  ],
+  "groups": [
+    {
+      "group_id": "NH3-CHK-PT",
+      "inspection_item": "液氨储罐耐压试验与气密性试验联合检查",
+      "standard_family": "TSG-NH3",
+      "required_clause_ids": ["NH3-8.3.1", "NH3-8.3.2", "NH3-9.1.2"],
+      "description": "同一项耐压/气密性检验必须一起调取核对的条文组：压力系数、保压检漏与气密性试验要求缺一不可。"
+    },
+    {
+      "group_id": "NH3-CHK-SAFETY",
+      "inspection_item": "液氨储罐安全附件与紧急切断联锁检查",
+      "standard_family": "TSG-NH3",
+      "required_clause_ids": ["NH3-9.2.1", "NH3-9.2.2", "NH3-4.4.1", "NH3-9.2.3"],
+      "description": "安全阀/液位仪表、紧急切断阀与新增故障安全联锁条文必须同组完整发布，否则现场检查会漏掉联动动作要求。"
+    },
+    {
+      "group_id": "NH3-CHK-CORROSION",
+      "inspection_item": "液氨储罐应力腐蚀检查与定点测厚",
+      "standard_family": "TSG-NH3",
+      "required_clause_ids": ["NH3-8.2.5", "NH3-8.2.6"],
+      "description": "液氨应力腐蚀表面检测比例与罐壁测厚评定共同构成腐蚀检查项。"
+    }
+  ],
+  "base_clauses": [
+    {
+      "clause_id": "NH3-3.2.1",
+      "family": "TSG-NH3",
+      "standard_id": "TSG-NH3-2019",
+      "section_code": "3.2.1",
+      "equipment_types": ["pressure_vessel", "ammonia_tank"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "PUBLIC_REGULATION",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "液氨储罐设计压力与最大充装量核定",
+      "acceptance_metric": "设计压力不低于1.6MPa，常温卧式罐充装系数不大于0.53t/m³并设防超装措施",
+      "text": "液氨储罐的设计压力应当不低于液氨在最高使用温度下的饱和蒸汽压力，且不得低于1.6MPa；常温卧式液氨储罐的充装系数不得大于0.53t/m³，并应当设置可靠的防超装报警与切断措施。"
+    },
+    {
+      "clause_id": "NH3-8.2.5",
+      "family": "TSG-NH3",
+      "standard_id": "TSG-NH3-2019",
+      "section_code": "8.2.5",
+      "equipment_types": ["pressure_vessel", "ammonia_tank", "weld_seam"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "INTERNAL_TECH",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "液氨储罐焊缝应力腐蚀检查与表面无损检测委托",
+      "acceptance_metric": "焊缝热影响区及接管角焊缝MT/PT比例不低于20%，发现裂纹扩大至100%复验",
+      "text": "存在应力腐蚀倾向的液氨储罐，全面检验时应当重点检查焊缝内表面、接管角焊缝及液位计接管，对焊缝热影响区实施不少于20%的磁粉或渗透检测；发现表面裂纹时应当扩大检测比例，并由持证无损检测人员实施复验。"
+    },
+    {
+      "clause_id": "NH3-8.2.6",
+      "family": "TSG-NH3",
+      "standard_id": "TSG-NH3-2019",
+      "section_code": "8.2.6",
+      "equipment_types": ["pressure_vessel", "ammonia_tank"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "INTERNAL_TECH",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "液氨储罐罐壁、封头与接管定点测厚",
+      "acceptance_metric": "每台测点不少于30点，剩余壁厚不小于强度计算最小需要壁厚",
+      "text": "液氨储罐全面检验应当对罐壁、封头及接管进行定点测厚，每台储罐测点数不少于30点；腐蚀减薄后剩余壁厚不得小于强度计算所需最小壁厚，否则应当进行强度校核、监控使用或降级处理。"
+    },
+    {
+      "clause_id": "NH3-8.3.1",
+      "family": "TSG-NH3",
+      "standard_id": "TSG-NH3-2019",
+      "section_code": "8.3.1",
+      "equipment_types": ["pressure_vessel", "ammonia_tank"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "PUBLIC_REGULATION",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "液氨储罐耐压试验压力系数核定（旧版1.25）",
+      "acceptance_metric": "液压试验压力为设计压力1.25倍，气压试验为1.10倍",
+      "text": "液氨储罐的耐压试验应当优先采用液压试验，液压试验压力系数统一取1.25，即试验压力为设计压力的1.25倍；因结构或介质原因不能充液时方可采用气压试验，气压试验压力为设计压力的1.10倍，试验时应当采取可靠的安全防护措施。"
+    },
+    {
+      "clause_id": "NH3-8.3.2",
+      "family": "TSG-NH3",
+      "standard_id": "TSG-NH3-2019",
+      "section_code": "8.3.2",
+      "equipment_types": ["pressure_vessel", "ammonia_tank"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "INTERNAL_TECH",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "液氨储罐耐压试验保压与密封点检查（旧版）",
+      "acceptance_metric": "试验压力下保压不少于30min，压降不超过1%，无渗漏、无变形、无异常声响",
+      "text": "液氨储罐液压耐压试验达到试验压力后应当保压不少于30min，保压期间压力降不得超过试验压力的1%，并对全部焊接接头、法兰和阀门密封点进行检查，以无渗漏、无可见变形和异常声响为合格。"
+    },
+    {
+      "clause_id": "NH3-9.1.2",
+      "family": "TSG-NH3",
+      "standard_id": "TSG-NH3-2019",
+      "section_code": "9.1.2",
+      "equipment_types": ["pressure_vessel", "ammonia_tank"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "PUBLIC_REGULATION",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "液氨储罐气密性试验介质、压力与检漏",
+      "acceptance_metric": "干燥洁净空气或氮气，试验压力为设计压力，保压不少于30min，各密封点无泄漏",
+      "text": "液氨储罐耐压试验合格后应当进行气密性试验，试验介质应当为干燥洁净的空气或氮气，试验压力为设计压力；达到规定压力后保压不少于30min，采用涂刷肥皂水或气体检测仪器检查，各密封点无泄漏为合格。"
+    },
+    {
+      "clause_id": "NH3-9.2.1",
+      "family": "TSG-NH3",
+      "standard_id": "TSG-NH3-2019",
+      "section_code": "9.2.1",
+      "equipment_types": ["pressure_vessel", "ammonia_tank", "safety_valve"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE", "SAFETY_VALVE_BENCH"],
+      "security_tier": "PUBLIC_REGULATION",
+      "pressure_min_mpa": 0.05,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "液氨储罐安全阀等安全附件配置与校验（旧版）",
+      "acceptance_metric": "安全阀整定压力不大于设计压力且不小于最高工作压力1.05倍，每年校验一次并铅封",
+      "text": "液氨储罐应当装设安全阀、压力表、液位计和温度计，安全阀的整定压力不得大于储罐设计压力且不得小于最高工作压力的1.05倍；安全阀应当每年至少校验一次，校验合格后加施铅封并出具校验报告。"
+    },
+    {
+      "clause_id": "NH3-9.2.2",
+      "family": "TSG-NH3",
+      "standard_id": "TSG-NH3-2019",
+      "section_code": "9.2.2",
+      "equipment_types": ["pressure_vessel", "ammonia_tank"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "INTERNAL_TECH",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "液氨储罐液相进出口紧急切断阀配置与关闭时间",
+      "acceptance_metric": "具备就地和远程手动关闭功能，关闭时间不大于10s并与超高液位、可燃气报警联锁",
+      "text": "液氨储罐的液相进出口管道应当装设紧急切断阀，紧急切断阀应当具备就地和远程手动关闭功能，关闭时间不得大于10s，并应当与液位超高报警和可燃气体检测信号联锁。"
+    },
+    {
+      "clause_id": "NH3-4.4.1",
+      "family": "TSG-NH3",
+      "standard_id": "TSG-NH3-2019",
+      "section_code": "4.4.1",
+      "equipment_types": ["pressure_vessel", "ammonia_tank"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "PUBLIC_REGULATION",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "液氨储罐双套液位测量与压力表配置",
+      "acceptance_metric": "两套独立液位装置至少一套远传高报警，压力表精度不低于1.6级、量程为工作压力1.5至3倍",
+      "text": "液氨储罐应当设置两套独立的液位测量装置，其中至少一套具备远传和高液位报警功能；液位计应当适应液氨介质，压力表精度不低于1.6级，表盘量程宜为最高工作压力的1.5至3倍。"
+    }
+  ],
+  "batches": {
+    "B1_PRESSURE_TIGHTNESS": {
+      "release_id": "REL-NH3-2026-B1",
+      "batch_key": "B1_PRESSURE_TIGHTNESS",
+      "family": "TSG-NH3",
+      "new_standard_id": "TSG-NH3-2026",
+      "base_standard_id": "TSG-NH3-2019",
+      "batch_no": 1,
+      "effective_from": "2026-12-01",
+      "reason": "液氨储罐2026局部修订第1批：耐压与气密性联合检查组先行发布",
+      "group_ids": ["NH3-CHK-PT"],
+      "changes": [
+        {
+          "clause_id": "NH3-8.3.1",
+          "family": "TSG-NH3",
+          "section_code": "8.3.1",
+          "action": "AMENDED",
+          "equipment_types": ["pressure_vessel", "ammonia_tank"],
+          "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+          "security_tier": "PUBLIC_REGULATION",
+          "pressure_min_mpa": 0.1,
+          "pressure_max_mpa": 25.0,
+          "inspection_action": "新版液氨储罐耐压试验压力系数核定（1.30倍）",
+          "acceptance_metric": "液氨储罐液压试验压力系数由1.25提高至1.30倍并乘温度许用应力比，气压试验1.10倍",
+          "text": "2026年局部修订将液氨储罐液压耐压试验压力系数由1.25提高至1.30：液氨储罐液压试验压力不得低于设计压力的1.30倍，并应当乘以试验温度与设计温度下材料许用应力比值；确因结构或介质原因采用气压试验时，试验压力仍为设计压力的1.10倍，且试验前应当完成全部A、B类焊接接头无损检测复验。"
+        },
+        {
+          "clause_id": "NH3-8.3.2",
+          "family": "TSG-NH3",
+          "section_code": "8.3.2",
+          "action": "AMENDED",
+          "equipment_types": ["pressure_vessel", "ammonia_tank"],
+          "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+          "security_tier": "INTERNAL_TECH",
+          "pressure_min_mpa": 0.1,
+          "pressure_max_mpa": 25.0,
+          "inspection_action": "新版液氨储罐耐压保压与氨检漏复核",
+          "acceptance_metric": "保压不少于30min压降不超过1%，并用氨气检测报警仪或氦质谱检漏仪复核全部密封点",
+          "text": "液氨储罐液压耐压试验达到试验压力后应当保压不少于30min，保压期间压力降不得超过试验压力的1%；保压期间应当对全部焊接接头、法兰、阀门及紧急切断阀密封点进行检查，液氨储罐还应当采用便携式氨气检测报警仪或氦质谱检漏仪对密封点逐点复核，以无渗漏、无可见变形和异常声响为合格。"
+        },
+        {
+          "clause_id": "NH3-9.1.2",
+          "family": "TSG-NH3",
+          "section_code": "9.1.2",
+          "action": "CARRIED_OVER",
+          "equipment_types": ["pressure_vessel", "ammonia_tank"],
+          "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+          "security_tier": "PUBLIC_REGULATION",
+          "pressure_min_mpa": 0.1,
+          "pressure_max_mpa": 25.0,
+          "inspection_action": "液氨储罐气密性试验介质、压力与检漏（沿用条文）",
+          "acceptance_metric": "干燥洁净空气或氮气，试验压力为设计压力，保压不少于30min，各密封点无泄漏",
+          "text": "液氨储罐耐压试验合格后应当进行气密性试验，试验介质应当为干燥洁净的空气或氮气，试验压力为设计压力；达到规定压力后保压不少于30min，采用涂刷肥皂水或气体检测仪器检查，各密封点无泄漏为合格。"
+        }
+      ]
+    },
+    "B2_SAFETY_EMERGENCY": {
+      "release_id": "REL-NH3-2026-B2",
+      "batch_key": "B2_SAFETY_EMERGENCY",
+      "family": "TSG-NH3",
+      "new_standard_id": "TSG-NH3-2026",
+      "base_standard_id": "TSG-NH3-2019",
+      "batch_no": 2,
+      "effective_from": "2026-12-01",
+      "reason": "液氨储罐2026局部修订第2批：安全附件与紧急切断联锁检查组补齐",
+      "group_ids": ["NH3-CHK-SAFETY"],
+      "changes": [
+        {
+          "clause_id": "NH3-9.2.1",
+          "family": "TSG-NH3",
+          "section_code": "9.2.1",
+          "action": "AMENDED",
+          "equipment_types": ["pressure_vessel", "ammonia_tank", "safety_valve"],
+          "allowed_trades": ["VESSEL_COMPREHENSIVE", "SAFETY_VALVE_BENCH"],
+          "security_tier": "PUBLIC_REGULATION",
+          "pressure_min_mpa": 0.05,
+          "pressure_max_mpa": 25.0,
+          "inspection_action": "新版液氨储罐安全阀选型、整定与校验要求",
+          "acceptance_metric": "选用适用于液氨介质的全启式安全阀，整定压力不大于设计压力且不小于工作压力1.05倍，每年至少校验一次",
+          "text": "2026年局部修订要求液氨储罐安全阀应当选用适用于氨介质的全启式弹簧直接载荷式安全阀或先导式安全阀，其整定压力不得大于储罐设计压力且不得小于最高工作压力的1.05倍，密封试验压力为整定压力的90%；安全阀应当每年至少校验一次，校验合格后加施不可逆铅封，安装后应当核查排放管畅通且根部截止阀全开并铅封锁定。"
+        },
+        {
+          "clause_id": "NH3-9.2.2",
+          "family": "TSG-NH3",
+          "section_code": "9.2.2",
+          "action": "CARRIED_OVER",
+          "equipment_types": ["pressure_vessel", "ammonia_tank"],
+          "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+          "security_tier": "INTERNAL_TECH",
+          "pressure_min_mpa": 0.1,
+          "pressure_max_mpa": 25.0,
+          "inspection_action": "液氨储罐液相进出口紧急切断阀配置与关闭时间（沿用条文）",
+          "acceptance_metric": "具备就地和远程手动关闭功能，关闭时间不大于10s并与超高液位、可燃气报警联锁",
+          "text": "液氨储罐的液相进出口管道应当装设紧急切断阀，紧急切断阀应当具备就地和远程手动关闭功能，关闭时间不得大于10s，并应当与液位超高报警和可燃气体检测信号联锁。"
+        },
+        {
+          "clause_id": "NH3-4.4.1",
+          "family": "TSG-NH3",
+          "section_code": "4.4.1",
+          "action": "CARRIED_OVER",
+          "equipment_types": ["pressure_vessel", "ammonia_tank"],
+          "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+          "security_tier": "PUBLIC_REGULATION",
+          "pressure_min_mpa": 0.1,
+          "pressure_max_mpa": 25.0,
+          "inspection_action": "液氨储罐双套液位测量与压力表配置（沿用条文）",
+          "acceptance_metric": "两套独立液位装置至少一套远传高报警，压力表精度不低于1.6级、量程为工作压力1.5至3倍",
+          "text": "液氨储罐应当设置两套独立的液位测量装置，其中至少一套具备远传和高液位报警功能；液位计应当适应液氨介质，压力表精度不低于1.6级，表盘量程宜为最高工作压力的1.5至3倍。"
+        },
+        {
+          "clause_id": "NH3-9.2.3",
+          "family": "TSG-NH3",
+          "section_code": "9.2.3",
+          "action": "ADDED",
+          "equipment_types": ["pressure_vessel", "ammonia_tank"],
+          "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+          "security_tier": "INTERNAL_TECH",
+          "pressure_min_mpa": 0.1,
+          "pressure_max_mpa": 25.0,
+          "inspection_action": "新增液氨储罐紧急切断故障安全与联锁动作试验",
+          "acceptance_metric": "失气/失电自动关闭，关闭时间≤10s、远程响应≤2s，每年动作试验并与联锁联动合格",
+          "text": "新增第9.2.3条：液氨储罐紧急切断系统应当具备故障安全功能，仪表风失气或电源失电时紧急切断阀应当自动关闭；紧急切断阀关闭时间不得大于10s，远程切断指令响应时间不得大于2s；每台液氨储罐液相进出口紧急切断阀应当每年进行不少于一次动作试验，超高液位报警、可燃气体检测信号与紧急切断阀的联锁联动应当试验合格并留存记录。"
+        }
+      ]
+    },
+    "INVALID_EMPTY": {
+      "release_id": "REL-NH3-2026-INVALID-EMPTY",
+      "batch_key": "INVALID_EMPTY",
+      "family": "TSG-NH3",
+      "new_standard_id": "TSG-NH3-2026",
+      "base_standard_id": "TSG-NH3-2019",
+      "batch_no": 90,
+      "effective_from": "2026-12-01",
+      "reason": "异常批次：稿件为空，没有任何可引用条文",
+      "group_ids": [],
+      "changes": []
+    },
+    "INVALID_WHITESPACE_ONLY": {
+      "release_id": "REL-NH3-2026-INVALID-BLANK",
+      "batch_key": "INVALID_WHITESPACE_ONLY",
+      "family": "TSG-NH3",
+      "new_standard_id": "TSG-NH3-2026",
+      "base_standard_id": "TSG-NH3-2019",
+      "batch_no": 91,
+      "effective_from": "2026-12-01",
+      "reason": "异常批次：仅提交空白原文",
+      "group_ids": [],
+      "changes": [
+        {
+          "clause_id": "NH3-8.3.1",
+          "family": "TSG-NH3",
+          "section_code": "8.3.1",
+          "action": "AMENDED",
+          "text": "   \n\t ",
+          "inspection_action": "空白修订稿",
+          "acceptance_metric": "",
+          "equipment_types": ["pressure_vessel", "ammonia_tank"],
+          "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+          "security_tier": "PUBLIC_REGULATION",
+          "pressure_min_mpa": 0.1,
+          "pressure_max_mpa": 25.0
+        }
+      ]
+    },
+    "INVALID_GROUP_INCOMPLETE": {
+      "release_id": "REL-NH3-2026-INVALID-GROUP",
+      "batch_key": "INVALID_GROUP_INCOMPLETE",
+      "family": "TSG-NH3",
+      "new_standard_id": "TSG-NH3-2026",
+      "base_standard_id": "TSG-NH3-2019",
+      "batch_no": 92,
+      "effective_from": "2026-12-01",
+      "reason": "异常批次：只提交安全组中一条修订，同组新增条文 NH3-9.2.3 尚未补齐",
+      "group_ids": ["NH3-CHK-SAFETY"],
+      "changes": [
+        {
+          "clause_id": "NH3-9.2.1",
+          "family": "TSG-NH3",
+          "section_code": "9.2.1",
+          "action": "AMENDED",
+          "equipment_types": ["pressure_vessel", "ammonia_tank", "safety_valve"],
+          "allowed_trades": ["VESSEL_COMPREHENSIVE", "SAFETY_VALVE_BENCH"],
+          "security_tier": "PUBLIC_REGULATION",
+          "pressure_min_mpa": 0.05,
+          "pressure_max_mpa": 25.0,
+          "inspection_action": "液氨储罐安全阀要求（不完整批次）",
+          "acceptance_metric": "整定压力不大于设计压力且不小于工作压力1.05倍",
+          "text": "液氨储罐安全阀应当选用适用于氨介质的全启式安全阀，整定压力不得大于储罐设计压力且不得小于最高工作压力的1.05倍。"
+        }
+      ]
+    }
+  }
+}
