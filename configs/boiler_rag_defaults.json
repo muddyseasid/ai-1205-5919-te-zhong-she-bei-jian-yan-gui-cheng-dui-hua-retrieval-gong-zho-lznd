@@ -1,0 +1,25 @@
+{
+  "service": "boiler-inspect-rag",
+  "default_as_of_date": "2026-12-01",
+  "ranking": {
+    "sparse_weight": 0.62,
+    "dense_weight": 0.38,
+    "rrf_k": 12,
+    "softmax_temperature": 1.15,
+    "ood_energy_threshold": -1.05,
+    "ood_min_cosine": 0.14,
+    "top_k": 5,
+    "dense_dim": 64
+  },
+  "verification": {
+    "max_checklist_items": 6,
+    "require_exact_span_match": true,
+    "zero_tolerance_revoked": true,
+    "zero_tolerance_unauthorized": true
+  },
+  "storage": {
+    "wal_busy_timeout_ms": 5000,
+    "default_db_path": "/app/var/boiler_inspect_rag.db",
+    "dossier_export_limit": 200
+  }
+}

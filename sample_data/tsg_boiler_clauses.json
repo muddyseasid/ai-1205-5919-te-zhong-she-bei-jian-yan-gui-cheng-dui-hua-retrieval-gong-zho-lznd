@@ -1,0 +1,206 @@
+{
+  "standards": [
+    {
+      "standard_id": "TSG-11-2020",
+      "family": "TSG-11",
+      "version": "2020",
+      "title": "锅炉安全技术规程",
+      "status": "ACTIVE",
+      "effective_from": "2021-06-01",
+      "effective_until": null,
+      "supersedes_id": "TSG-G0001-2012"
+    },
+    {
+      "standard_id": "TSG-G0001-2012",
+      "family": "TSG-11",
+      "version": "2012",
+      "title": "锅炉安全技术监察规程（已废止）",
+      "status": "SUPERSEDED",
+      "effective_from": "2013-06-01",
+      "effective_until": "2021-06-01",
+      "supersedes_id": null
+    },
+    {
+      "standard_id": "TSG-21-2016",
+      "family": "TSG-21",
+      "version": "2016",
+      "title": "固定式压力容器安全技术监察规程（旧版）",
+      "status": "ACTIVE",
+      "effective_from": "2016-10-01",
+      "effective_until": null,
+      "supersedes_id": null
+    },
+    {
+      "standard_id": "TSG-21-2024",
+      "family": "TSG-21",
+      "version": "2024",
+      "title": "固定式压力容器安全技术监察规程（修订版）",
+      "status": "DRAFT",
+      "effective_from": "2026-01-01",
+      "effective_until": null,
+      "supersedes_id": "TSG-21-2016"
+    },
+    {
+      "standard_id": "NBT-47013.2-2015",
+      "family": "NBT-47013.2",
+      "version": "2015",
+      "title": "承压设备无损检测 第2部分：射线检测（旧版）",
+      "status": "SUPERSEDED",
+      "effective_from": "2015-09-01",
+      "effective_until": "2024-03-01",
+      "supersedes_id": null
+    },
+    {
+      "standard_id": "NBT-47013.2-2023",
+      "family": "NBT-47013.2",
+      "version": "2023",
+      "title": "承压设备无损检测 第2部分：射线检测（现行）",
+      "status": "ACTIVE",
+      "effective_from": "2024-03-01",
+      "effective_until": null,
+      "supersedes_id": "NBT-47013.2-2015"
+    },
+    {
+      "standard_id": "TSG-ZF001-2006",
+      "family": "TSG-ZF001",
+      "version": "2006",
+      "title": "安全阀安全技术监察规程",
+      "status": "ACTIVE",
+      "effective_from": "2007-01-01",
+      "effective_until": null,
+      "supersedes_id": null
+    }
+  ],
+  "clauses": [
+    {
+      "clause_id": "TSG11-9.2.1",
+      "standard_id": "TSG-11-2020",
+      "section_code": "9.2.1",
+      "equipment_types": ["boiler", "steam_drum"],
+      "allowed_trades": ["BOILER_PERIODIC"],
+      "security_tier": "INTERNAL_TECH",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 10.0,
+      "inspection_action": "锅炉外部检验与水压试验前外观检查",
+      "acceptance_metric": "受压元件金属表面无裂纹、鼓包、变形及渗漏迹象，水位表、压力表与排污阀连接可靠",
+      "text": "额定蒸汽压力大于或等于3.8MPa的锅炉水压试验压力应当为锅筒工作压力的1.25倍；额定蒸汽压力小于3.8MPa的锅炉水压试验压力应当为工作压力的1.5倍且不低于0.2MPa。"
+    },
+    {
+      "clause_id": "TSG11-9.3.4",
+      "standard_id": "TSG-11-2020",
+      "section_code": "9.3.4",
+      "equipment_types": ["boiler", "steam_drum"],
+      "allowed_trades": ["BOILER_PERIODIC"],
+      "security_tier": "INTERNAL_TECH",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "锅筒内部焊缝及胀接管孔宏观检验与测厚",
+      "acceptance_metric": "锅筒纵环焊缝咬边深度不超过0.5mm，角焊缝过渡圆滑，腐蚀减薄后剩余壁厚不小于强度计算最小需要壁厚",
+      "text": "锅炉内部检验应当重点核查锅筒纵环焊缝、人孔加强圈及下降管角焊缝，发现超标表面缺陷或腐蚀深度超过名义壁厚10%时应当扩大超声测厚比例。"
+    },
+    {
+      "clause_id": "TSGG0001-8.1.2",
+      "standard_id": "TSG-G0001-2012",
+      "section_code": "8.1.2",
+      "equipment_types": ["boiler"],
+      "allowed_trades": ["BOILER_PERIODIC"],
+      "security_tier": "PUBLIC_REGULATION",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 10.0,
+      "inspection_action": "旧版锅炉水压试验保压要求（已废止条文）",
+      "acceptance_metric": "试验压力下保压20分钟（已由TSG 11-2020替代）",
+      "text": "原锅规规定水压试验升降压速率不超过0.3MPa/min，达到试验压力后保压20min期间压力下降不超过0.05MPa。"
+    },
+    {
+      "clause_id": "TSG21-8.3.2",
+      "standard_id": "TSG-21-2016",
+      "section_code": "8.3.2",
+      "equipment_types": ["pressure_vessel", "heat_exchanger"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "INTERNAL_TECH",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 35.0,
+      "inspection_action": "固定式压力容器全面检验耐压试验压力系数核定",
+      "acceptance_metric": "液压试验压力最低值为1.25倍设计压力与材料温度修正比乘积，气压试验为1.10倍",
+      "text": "固定式压力容器耐压试验优先采用液压试验，试验压力取设计压力的1.25倍并乘以试验温度与设计温度下材料许用应力比值，保压时间不少于30min。"
+    },
+    {
+      "clause_id": "TSG21-2024-8.3.2",
+      "standard_id": "TSG-21-2024",
+      "section_code": "8.3.2",
+      "equipment_types": ["pressure_vessel", "heat_exchanger"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "INTERNAL_TECH",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 35.0,
+      "inspection_action": "新版固定式压力容器耐压试验及声发射监测判定",
+      "acceptance_metric": "液压试验最低1.25倍设计压力，高强钢或III类容器升压至试验压力80%时同步复核应力与保压30min无渗漏",
+      "text": "修订版明确III类固定式压力容器在耐压试验保压30min期间，若介质为极度或高度危害毒性流体，应当在试验前完成全部A、B类焊接接头100%无损检测复验。"
+    },
+    {
+      "clause_id": "TSG21-8.2.5",
+      "standard_id": "TSG-21-2016",
+      "section_code": "8.2.5",
+      "equipment_types": ["pressure_vessel"],
+      "allowed_trades": ["VESSEL_COMPREHENSIVE"],
+      "security_tier": "INTERNAL_TECH",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 16.0,
+      "inspection_action": "液氨或湿硫化氢介质压力容器表面无损抽查委托",
+      "acceptance_metric": "对焊缝热影响区及应力集中部位实施至少20%磁粉或渗透检测比例核查",
+      "text": "存在应力腐蚀倾向的液氨或湿硫化氢介质压力容器，全面检验时应当重点检查焊缝内表面及接管角焊缝，必要时由持证无损检测人员实施MT/PT复验。"
+    },
+    {
+      "clause_id": "NBT47013-5.2.3",
+      "standard_id": "NBT-47013.2-2023",
+      "section_code": "5.2.3",
+      "equipment_types": ["weld_seam", "boiler", "pressure_vessel"],
+      "allowed_trades": ["NDT_RT_UT"],
+      "security_tier": "RESTRICTED_NDT",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 50.0,
+      "inspection_action": "承压焊缝AB级射线透照像质计灵敏度与黑度评定",
+      "acceptance_metric": "底片评定区黑度范围2.0至4.0，AB级透照厚度比K≤1.06，不允许存在任何裂纹、未熔合及未焊透",
+      "text": "NB/T 47013.2-2023规定承压设备对接接头AB级射线检测底片有效评定区黑度应当控制在2.0~4.0，采用像质计丝径可见数量判定合格级别。"
+    },
+    {
+      "clause_id": "NBT47013-OLD-5.1",
+      "standard_id": "NBT-47013.2-2015",
+      "section_code": "5.1.1",
+      "equipment_types": ["weld_seam", "pressure_vessel"],
+      "allowed_trades": ["NDT_RT_UT"],
+      "security_tier": "RESTRICTED_NDT",
+      "pressure_min_mpa": 0.1,
+      "pressure_max_mpa": 50.0,
+      "inspection_action": "旧版射线底片黑度上限要求（已废止）",
+      "acceptance_metric": "旧版黑度下限1.5（已废止）",
+      "text": "2015版射线检测规定A级透照底片黑度不得低于1.5，AB级不得低于2.0，该条款现已被2023版替代。"
+    },
+    {
+      "clause_id": "TSGZF001-4.3.1",
+      "standard_id": "TSG-ZF001-2006",
+      "section_code": "4.3.1",
+      "equipment_types": ["safety_valve", "boiler", "pressure_vessel"],
+      "allowed_trades": ["SAFETY_VALVE_BENCH", "BOILER_PERIODIC", "VESSEL_COMPREHENSIVE"],
+      "security_tier": "PUBLIC_REGULATION",
+      "pressure_min_mpa": 0.05,
+      "pressure_max_mpa": 35.0,
+      "inspection_action": "安全阀整定压力、回座压力与密封试验台校验",
+      "acceptance_metric": "整定压力偏差不超过±3%或±0.015MPa（取较大值），连续三次启跳一致且密封试验无泄漏",
+      "text": "锅炉及压力容器用弹簧直接载荷式安全阀校验时，整定压力一般不大于设备设计压力且不小于工作压力的1.05倍，密封试验压力为整定压力的90%。"
+    },
+    {
+      "clause_id": "TSGZF001-4.4.2",
+      "standard_id": "TSG-ZF001-2006",
+      "section_code": "4.4.2",
+      "equipment_types": ["safety_valve", "boiler"],
+      "allowed_trades": ["SAFETY_VALVE_BENCH", "BOILER_PERIODIC"],
+      "security_tier": "PUBLIC_REGULATION",
+      "pressure_min_mpa": 0.05,
+      "pressure_max_mpa": 25.0,
+      "inspection_action": "安全阀离线校验铅封与在线热态复核",
+      "acceptance_metric": "校验合格后施加不可逆铅封并出具校验报告，安装后核查排放管阻力和根部截止阀全开锁紧状态",
+      "text": "安全阀校验合格后应当立即加装铅封并填写校验记录卡片；对于额定蒸汽压力大于3.8MPa的电站锅炉安全阀，如现场条件允许可按规程进行在线热态定压核对。"
+    }
+  ]
+}

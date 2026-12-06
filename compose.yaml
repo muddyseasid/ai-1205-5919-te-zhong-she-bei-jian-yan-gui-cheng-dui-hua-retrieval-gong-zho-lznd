@@ -1,0 +1,30 @@
+services:
+  boiler-inspect-rag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: boiler-inspect-rag:latest
+    ports:
+      - "${PORT:-18719}:8000"
+    environment:
+      PYTHONPATH: /app/src
+      BOILER_RAG_DB_PATH: /app/var/boiler_inspect_rag.db
+      PORT: "8000"
+    volumes:
+      - boiler_rag_var:/app/var
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).read()",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  boiler_rag_var:

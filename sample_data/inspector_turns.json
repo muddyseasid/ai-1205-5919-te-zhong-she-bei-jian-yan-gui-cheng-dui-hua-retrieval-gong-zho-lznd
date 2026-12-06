@@ -1,0 +1,49 @@
+{
+  "inspectors": [
+    {
+      "inspector_id": "INSP-3108",
+      "name": "周明辉",
+      "certified_trades": ["BOILER_PERIODIC"],
+      "credential_status": "ACTIVE",
+      "valid_until": "2028-06-30",
+      "max_security_tier": "INTERNAL_TECH"
+    },
+    {
+      "inspector_id": "INSP-4205",
+      "name": "陈静怡",
+      "certified_trades": ["VESSEL_COMPREHENSIVE", "SAFETY_VALVE_BENCH"],
+      "credential_status": "ACTIVE",
+      "valid_until": "2028-12-31",
+      "max_security_tier": "INTERNAL_TECH"
+    },
+    {
+      "inspector_id": "INSP-5102",
+      "name": "林志强",
+      "certified_trades": ["NDT_RT_UT"],
+      "credential_status": "ACTIVE",
+      "valid_until": "2027-09-15",
+      "max_security_tier": "RESTRICTED_NDT"
+    }
+  ],
+  "sessions": [
+    {
+      "session_id": "SES-BOILER-001",
+      "inspector_id": "INSP-3108",
+      "as_of_date": "2026-12-01",
+      "turns": [
+        "准备定检一台型号 GL-2024-09 的蒸汽锅炉，工作压力 2.5MPa，介质为饱和蒸汽。",
+        "查一下这台设备水压试验压力按什么系数定，它的锅筒焊缝宏观检查要注意哪些点？",
+        "那它配套的安全阀整定压力和密封试验压力怎么算？"
+      ]
+    },
+    {
+      "session_id": "SES-VESSEL-002",
+      "inspector_id": "INSP-4205",
+      "as_of_date": "2026-12-01",
+      "turns": [
+        "全面检验一台液氨储罐 PV-308，设计压力 2.16MPa。",
+        "这台容器的耐压试验保压时间和液氨应力腐蚀裂纹部位怎么核查？"
+      ]
+    }
+  ]
+}

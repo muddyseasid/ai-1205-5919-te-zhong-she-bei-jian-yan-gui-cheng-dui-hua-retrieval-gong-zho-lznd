@@ -1,0 +1,33 @@
+{
+  "trades": {
+    "BOILER_PERIODIC": {
+      "label": "锅炉定期检验员 (GL-DJ)",
+      "allowed_equipment_types": ["boiler", "safety_valve", "steam_drum"],
+      "max_security_tier": "INTERNAL_TECH",
+      "restricted_from_trades": ["NDT_RT_UT", "CRYOGENIC_VACUUM"]
+    },
+    "VESSEL_COMPREHENSIVE": {
+      "label": "固定式压力容器全面检验员 (RQ-QJ)",
+      "allowed_equipment_types": ["pressure_vessel", "safety_valve", "heat_exchanger"],
+      "max_security_tier": "INTERNAL_TECH",
+      "restricted_from_trades": ["NDT_RT_UT"]
+    },
+    "NDT_RT_UT": {
+      "label": "承压设备无损检测 II/III 级人员 (RT/UT)",
+      "allowed_equipment_types": ["weld_seam", "boiler", "pressure_vessel"],
+      "max_security_tier": "RESTRICTED_NDT",
+      "restricted_from_trades": []
+    },
+    "SAFETY_VALVE_BENCH": {
+      "label": "安全阀校验人员 (AQF-JY)",
+      "allowed_equipment_types": ["safety_valve"],
+      "max_security_tier": "PUBLIC_REGULATION",
+      "restricted_from_trades": ["NDT_RT_UT", "BOILER_PERIODIC"]
+    }
+  },
+  "security_tier_rank": {
+    "PUBLIC_REGULATION": 1,
+    "INTERNAL_TECH": 2,
+    "RESTRICTED_NDT": 3
+  }
+}

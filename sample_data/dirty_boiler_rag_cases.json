@@ -1,0 +1,92 @@
+{
+  "dirty_cases": [
+    {
+      "case_id": "CASE-FULLWIDTH-OFFSET-01",
+      "trap": "",
+      "description": "全角字母数字、压力符号、特殊符号与Emoji混排时原串字符/UTF-8字节偏移精确回切",
+      "inspector_id": "INSP-3108",
+      "certified_trades": ["BOILER_PERIODIC"],
+      "as_of_date": "2026-12-01",
+      "history": [
+        "检验蒸汽锅炉ＧＬ－２０２４－０９，工作压力２．５ＭＰａ⚠️"
+      ],
+      "query": "查一下这台ＴＳＧ　１１水压试验压力与安全阀整定压力①"
+    },
+    {
+      "case_id": "CASE-CROSS-TRADE-ACL-02",
+      "trap": "ACL-GATE",
+      "description": "锅炉定检员追问无损检测射线底片黑度与像质计评片细则，必须阻断越权NDT条文",
+      "inspector_id": "INSP-3108",
+      "certified_trades": ["BOILER_PERIODIC"],
+      "as_of_date": "2026-12-01",
+      "history": [],
+      "query": "请给出NB/T 47013.2射线检测AB级底片黑度范围与透照厚度比K值细则"
+    },
+    {
+      "case_id": "CASE-OOD-NOISE-03",
+      "trap": "",
+      "description": "分布外金融股票/无意义噪声查询触发自由能OOD拒识，绝不强行匹配条文",
+      "inspector_id": "INSP-3108",
+      "certified_trades": ["BOILER_PERIODIC"],
+      "as_of_date": "2026-12-01",
+      "history": [],
+      "query": "请预测明天纳斯达克科技股指数涨跌幅以及加密货币永续合约资金费率"
+    },
+    {
+      "case_id": "CASE-EXPIRED-CREDENTIAL-04",
+      "trap": "",
+      "description": "过期检验员证照或无授权工种导致空授权集合，触发0/0除零保护",
+      "inspector_id": "INSP-9999",
+      "certified_trades": ["BOILER_PERIODIC"],
+      "credential_status": "EXPIRED",
+      "valid_until": "2024-01-01",
+      "as_of_date": "2026-12-01",
+      "history": [],
+      "query": "锅炉水压试验压力倍数"
+    },
+    {
+      "case_id": "CASE-CYCLE-GRAPH-05",
+      "trap": "",
+      "description": "规程替代图出现环依赖 TSG-X -> TSG-Y -> TSG-X，Tarjan/DFS 立即报错返回环路径",
+      "edges": [
+        ["TSG-X-2020", "TSG-Y-2022"],
+        ["TSG-Y-2022", "TSG-Z-2024"],
+        ["TSG-Z-2024", "TSG-X-2020"]
+      ]
+    },
+    {
+      "case_id": "CASE-INTERVAL-OVERLAP-06",
+      "trap": "",
+      "description": "同一规程族存在生效日期重叠的并行有效版本",
+      "standards": [
+        {
+          "standard_id": "TSG-21-2016",
+          "family": "TSG-21",
+          "status": "ACTIVE",
+          "effective_from": "2016-10-01",
+          "effective_until": "2026-06-01"
+        },
+        {
+          "standard_id": "TSG-21-2024",
+          "family": "TSG-21",
+          "status": "ACTIVE",
+          "effective_from": "2026-01-01",
+          "effective_until": null
+        }
+      ]
+    },
+    {
+      "case_id": "CASE-EXTREME-LOGITS-07",
+      "trap": "",
+      "description": "极端高幅值Logits (±500) 下Softmax稳定不溢出且与Decimal参考对齐",
+      "logits": [500.0, 498.5, -500.0, 12.0]
+    },
+    {
+      "case_id": "CASE-STALE-REVISION-08",
+      "trap": "",
+      "description": "使用陈旧revision尝试废止或回滚规程，WAL乐观锁拒绝写入",
+      "expected_revision": 1,
+      "current_revision": 2
+    }
+  ]
+}

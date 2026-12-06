@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+var/
+*.db
+*.db-wal
+*.db-shm
+.git/
+test-artifacts/
+logs/
+screenshots/
